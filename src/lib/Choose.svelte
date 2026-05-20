@@ -1,10 +1,10 @@
 <script>
   import { onMount } from "svelte"; 
-  
-  export let naytaNappi;
-  let categories = [];
-
-  export let selected = '';
+  let { selected = $bindable() } = $props();
+  /**
+   * @type {any[] | null | undefined}
+   */
+  let categories = $state([]);
 // hakee apista kaikki kategoriat
 //tehty aikaisempien tehtävien koodin mukaan
 onMount (async () => {
@@ -19,12 +19,16 @@ onMount (async () => {
 <main>
 <div class="dropdown">
   <label for="categories">Choose categorie:</label>
-  <select id="categories"  name="categories" bind:value={selected} on:change="{() =>  naytaNappi = true}" >
+<select id="categories" name="categories" bind:value={selected}>
     {#each categories as name}
-    <option id="ohjenimi" >{name.strCategory}</option>
+    <option value={name.strCategory}>
+  {name.strCategory}
+</option>
     {/each}
   </select>
 </div>
+
+
 </main>
 
 

@@ -1,7 +1,42 @@
-# frontend lopputyön kuvaus
-### Tekijä: Camilla Forsberg
-### Harjoitustyön nimi: Foodnator
-### Idea: Generoi reseptin halutulla kategorialla satunnaisesti ja tekee kauppalistan aineksista, joita ei ole merkattu. Painamalla uudelleen generoi resepti napista se generoi uuden reseptin ja tyhjentää samalla checkboxit ja kauppalistan. Se hakee satunnaisen reseptin tietystä kategoriasta satunnaisella id:n valinnalla.  
-### Ulkoiset materiaalit: The meal DB, https://www.themealdb.com/
-### Svelte, https://svelte.dev/tutorial/basics
-### W3school, https://www.w3schools.com/
+# sv
+
+Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+
+## Creating a project
+
+If you're seeing this, you've probably already done this step. Congrats!
+
+```sh
+# create a new project
+npx sv create my-app
+```
+
+To recreate this project with the same configuration:
+
+```sh
+# recreate this project
+npx sv@0.15.3 create --template minimal --types ts --install npm ./
+```
+
+## Developing
+
+Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+
+```sh
+npm run dev
+
+# or start the server and open the app in a new browser tab
+npm run dev -- --open
+```
+
+## Building
+
+To create a production version of your app:
+
+```sh
+npm run build
+```
+
+You can preview the production build with `npm run preview`.
+
+> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.

@@ -1,35 +1,50 @@
 <script>
+	let { selected, ingredients, shoppinglist } = $props();
 
-let naytaGeneroituResepti = false;
-export let naytaNappi = false;
-export let selected = '';
-let recipes = [];
-export let ingredients = [];
-let showShoppinglist = false;
- 
+let naytaGeneroituResepti = $state(false);
+  /**
+   * @type {string | any[] | null | undefined}
+   */
+let recipes = $state([]);
+
+let showShoppinglist = $state(false);
+
+let sposti = $state("");
+let spostiVierailtu = $state(false);
+
+let spostiKelpaa = $state(false);
+let disabled = $state(true);
+
+let onkoReseptiNaytetty = $state(false);
+
+
+
 class Ingredient { 
+  /**
+   * @param {any} name
+   * @param {any} amount
+   */
   constructor(name, amount) {
     this.name = name;
     this.amount = amount;
   }
 }
 
+  const errMessage = "Kaikki kentät ovat pakollisia";
 
-export let shoppinglist = [];
-const errMessage = "Kaikki kentät ovat pakollisia";	
-//otettu mallia pizzaonline tehtävästä
-let sposti = "";
-	let spostiVierailtu = false;
-  let validRegex =/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-$: spostiKelpaa = sposti.length > 0 && sposti.match(validRegex);
-	$: disabled = !(spostiKelpaa);
+  let validRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
- let onkoReseptiNaytetty = false
+ function updateEmail() {
+  spostiKelpaa = validRegex.test(sposti);
+  disabled = !spostiKelpaa;
+}
+
 
 
 
 //näyttää koko reseptin ajamalla tiedot funktion ja asettamalla naytaGeneroituResepti trueksi
 //ajaa reset funktion sen jälkeen, jotta kaikki tarvittavat kentät ja muuttujat tyhjennetään uudelleen painamista varten
+
 function generoi(){
     naytaGeneroituResepti= true
     tiedot();
@@ -49,7 +64,7 @@ function valitseId (){
 	
   
   async function tiedot () {
-    //hakee valitse.sveltestä selected arvon ja hakee tietyn kategorian apista
+    //hakee choose.sveltestä selected arvon ja hakee tietyn kategorian apista
     let kutsuUrl = (`https://www.themealdb.com/api/json/v1/1/filter.php?c=${selected}`)
   let data = await fetch(kutsuUrl);
   let chosenMeals = await data.json();
@@ -65,35 +80,28 @@ function valitseId (){
    luoSiirtyma();
 	};
 
- 
-  //laittaa reseptit listaan ja palauttaa sen
-function recipeFieldsToList(recipe){
-  const strIngredient = 'strIngredient'
-  const strMeasure = 'strMeasure'
+ function recipeFieldsToList(recipe) {
+  const strIngredient = 'strIngredient';
+  const strMeasure = 'strMeasure';
 
-   ingredients = [];
+  let ingredients = [];
+
   for (let i = 1; i < 21; i++) {
+    let ingredient = recipe[`${strIngredient}${i}`];
+    let measure = recipe[`${strMeasure}${i}`];
 
-  let strIngredientN=strIngredient+i
-  let strMeasureN=strMeasure+i
-  let ingredient = recipe[strIngredientN]
-  let measure = recipe[strMeasureN]
-  const incci = new Ingredient(ingredient, measure);
+    // skip null/empty/whitespace
+    if (!ingredient || ingredient.trim() === '') {
+      continue;
+    }
 
+    const incci = new Ingredient(ingredient, measure);
+    ingredients.push(incci);
+  }
 
-    if (ingredient === '') {
-      return ingredients
-      }
-    
-      if (ingredient === null) {
-        console.log('Null löydetty')
-        continue
-      }
-      ingredients.push(incci);
-  } 
-
-return ingredients
+  return ingredients;
 }
+  
 
 // tekee siirtymän kohtaan id:n perusteella  
 function luoSiirtyma (){
@@ -135,8 +143,8 @@ function reset (){
 </script>
 <main>
 
-  {#if naytaNappi}
-<button id="generoinappi" on:click={generoi} >Generate recipe</button>
+  {#if selected}
+<button id="generoinappi" onclick={generoi} >Generate recipe</button>
 {#if naytaGeneroituResepti}
 
 	<h2 id="otsikko">Here is recipe</h2>
@@ -144,7 +152,7 @@ function reset (){
   <p id="ohjenimi">{name.strMeal}</p>
   {/each}
   {#each recipes as recipe}
-    <img id="meal" src="{recipe.strMealThumb}" alt="meal" >
+    <img id="meal" src={recipe.strMealThumb} alt="meal" >
 
     <div id="laatikot">
     
@@ -162,16 +170,16 @@ function reset (){
     <p class="ohje">{recipe.strInstructions}</p>
   </div>
   <div id="shoppinglist">
-    <button id="generoilista" on:click={generateShoppinglist}>Generate shoppinglist</button>
+    <button id="generoilista" onclick={generateShoppinglist}>Generate shoppinglist</button>
      {#if showShoppinglist} 
       {#each shoppinglist as product}
        <p id="lista">{product.name} {product.amount}</p>
       {/each}
-      <input name="text1" bind:value={sposti} type="text" on:blur={() => (spostiVierailtu = true)}>
+      <input name="text1" bind:value={sposti} type="text" onblur={() => (spostiVierailtu = true)}>
        {#if spostiVierailtu && !spostiKelpaa}
 	      <p class="error-alert">{errMessage}</p>
        {/if}
-        <button disabled={disabled} on:click={showConfirmation}>Send shoppinglist</button>
+        <button disabled={disabled} onclick={showConfirmation}>Send shoppinglist</button>
        {/if}
    </div>
   </div>
